@@ -1,0 +1,53 @@
+name: Release
+
+# Song ngữ: Phát hành bản phát hành GitHub khi đẩy tag v* (dựng bởi CI, không dựng cục bộ) /
+# Publish a GitHub Release when a v* tag is pushed (built by CI, not locally).
+# Không đăng PyPI — trusted publishing chưa cấu hình / No PyPI publish — trusted publishing not configured.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Phát hành / Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài Python / Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Kiểm tra phiên bản / Check tag matches pyproject version
+        run: |
+          python - <<'PY'
+          import os, sys, tomllib
+          with open("pyproject.toml", "rb") as f:
+              version = tomllib.load(f)["project"]["version"]
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          print(f"tag={tag} pyproject version={version}")
+          if tag != version:
+              sys.exit(f"::error::Tag v{tag} != pyproject version {version}")
+          PY
+
+      - name: Cài công cụ đóng gói / Install build tools
+        run: pip install build twine
+
+      - name: Đóng gói / Build sdist + wheel
+        run: python -m build
+
+      - name: Kiểm tra gói / Twine check
+        run: twine check --strict dist/*
+
+      - name: Tạo GitHub Release / Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: hermes-plugin-teams-voice ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/*

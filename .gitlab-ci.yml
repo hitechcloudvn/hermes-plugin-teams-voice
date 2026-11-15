@@ -1,0 +1,30 @@
+# Song ngữ: CI GitLab — dựng gói & kiểm thử mọi nhánh, phát hành khi có tag v* /
+# GitLab CI — build & test on every branch, release on v* tags.
+stages:
+  - test
+  - release
+
+default:
+  image: python:3.13-alpine
+
+test:
+  stage: test
+  script:
+    - pip install --quiet build twine
+    - python -m build
+    - twine check --strict dist/*
+    - pip install --quiet dist/*.whl
+    - python -c "import hermes_teams_voice; print('import OK')"
+    - test -f LICENSE && echo "LICENSE OK"
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: ["test"]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v/'
+  script:
+    - echo "Publishing release $CI_COMMIT_TAG / Phát hành $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    description: "hermes-plugin-teams-voice $CI_COMMIT_TAG — see README / xem README"

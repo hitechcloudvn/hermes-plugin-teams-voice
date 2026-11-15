@@ -1,0 +1,45 @@
+name: CI
+
+# Song ngữ: Kiểm thử tự động — dựng gói, kiểm tra PyPI, import thử / Automated checks — build, twine check, smoke import
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Kiểm thử / Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài Python / Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Cài công cụ đóng gói / Install build tools
+        run: pip install build twine
+
+      - name: Đóng gói / Build sdist + wheel
+        run: python -m build
+
+      - name: Kiểm tra gói / Twine check
+        run: twine check --strict dist/*
+
+      - name: Import thử từ wheel / Smoke import from wheel
+        run: |
+          pip install dist/*.whl
+          python -c "import hermes_teams_voice; print('import OK:', hermes_teams_voice.__name__)"
+
+      - name: Kiểm tra bản quyền / License file check
+        run: test -f LICENSE && echo "LICENSE OK"

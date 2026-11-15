@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,7 +9,7 @@ description = "Microsoft Teams voice/video (Conversational Video Interface) plug
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "alaamh", email = "alaamh@outlook.com" }]
+authors = [{ name = "Nguyễn Thanh An", email = "thanhan92f1@gmail.com" }]
 keywords = ["hermes", "hermes-agent", "microsoft-teams", "voice", "cvi", "plugin"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -29,10 +29,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/hitechcloud-vietnam/hermes-plugin-teams-voice"
-Repository = "https://github.com/hitechcloud-vietnam/hermes-plugin-teams-voice"
-Issues = "https://github.com/hitechcloud-vietnam/hermes-plugin-teams-voice/issues"
-Documentation = "https://docs.komaa.com/"
+Homepage = "https://github.com/hitechcloudvn/hermes-plugin-teams-voice"
+Repository = "https://github.com/hitechcloudvn/hermes-plugin-teams-voice"
+Issues = "https://github.com/hitechcloudvn/hermes-plugin-teams-voice/issues"
+Documentation = "https://gitlab.com/hitechcloudvn/hermes-plugin-teams-voice"
 
 [project.optional-dependencies]
 # Faster audio resampling (pure-Python fallback is used when absent).
@@ -49,4 +49,4 @@ include = ["hermes_teams_voice*"]
 exclude = ["hermes_teams_voice.tests*"]
 
 [tool.setuptools.package-data]
-hermes_teams_voice = ["plugin.yaml"]
+hermes_teams_voice = ["plugin.yaml", "py.typed"]
