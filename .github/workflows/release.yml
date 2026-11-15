@@ -25,12 +25,18 @@ jobs:
           python-version: "3.13"
 
       - name: Kiểm tra phiên bản / Check tag matches pyproject version
+        # Heredoc 'PY' (nháy đơn) KHONG expand bien shell — truyen tag qua env
+        # thay vi "${GITHUB_REF_NAME}" trong ma Python / quoted 'PY' heredoc does
+        # NOT expand shell variables — pass the tag via env instead of embedding
+        # "${GITHUB_REF_NAME}" in the Python code (it would stay literal).
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           python - <<'PY'
           import os, sys, tomllib
           with open("pyproject.toml", "rb") as f:
               version = tomllib.load(f)["project"]["version"]
-          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          tag = os.environ["RELEASE_TAG"].lstrip("v")
           print(f"tag={tag} pyproject version={version}")
           if tag != version:
               sys.exit(f"::error::Tag v{tag} != pyproject version {version}")
